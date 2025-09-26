@@ -1,0 +1,50 @@
+version: "3.9"
+
+networks:
+  app-network:
+
+volumes:
+  mongo-data:
+
+services:
+
+  # Backend service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - MONGO_URI=mongodb://mongo:27017/devopsdb
+    depends_on:
+      - mongo
+    networks:
+      - app-network
+
+  # Frontend service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "5173:80" # Vite app served by Nginx
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  # MongoDB service
+  mongo:
+    image: mongo:7.0
+    container_name: mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - app-network
